@@ -1,0 +1,23 @@
+posts: list[dict] = [
+    {
+        "id": 1,
+        "author": "Rehan Shaikh",
+        "title": "My First FastAPI Post",
+        "content": "Aaj maine FastAPI seekhna start kiya. Pehla Hello World route chal gaya!",
+        "date_posted": "December 15, 2026",
+    },
+    {
+        "id": 2,
+        "author": "Rehan Shaikh",
+        "title": "Understanding Routes",
+        "content": "@app.get('/') ke bracket mein path likhte hain. Wahi URL decide karta hai.",
+        "date_posted": "December 16, 2026",
+    },
+    {
+        "id": 3,
+        "author": "Aman Khan",
+        "title": "Why uv is Fast",
+        "content": "uv pip se kaafi fast hai aur virtual environment khud bana deta hai.",
+        "date_posted": "December 17, 2026",
+    },
+]
