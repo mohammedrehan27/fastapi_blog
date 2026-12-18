@@ -1,12 +1,17 @@
 from html import escape#escape user ke diye text ke <, >, & jaise special characters ko safe form (&lt;, &gt;, &amp;) mein badal deta hai.
 #isserowser use HTML code samajh ke chalata nahi, bas normal text ki tarah dikhata hai, aur XSS attack se bachav hota hai.
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
 
 app = FastAPI()
+templates = Jinja2Templates(directory="templates")
 
 @app.get("/", response_class=HTMLResponse,include_in_schema=False)
+#include_in_schema=False kya hai?
+#Ye route decorator ka ek option hai, jo FastAPI ko bolta hai: 
+#"is route ko /docs page mein mat dikhao."
 def home():
     return "<h1>HELLO WORLD</h1>"
 
