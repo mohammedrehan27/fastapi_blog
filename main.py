@@ -1,24 +1,23 @@
-from html import escape#escape user ke diye text ke <, >, & jaise special characters ko safe form (&lt;, &gt;, &amp;) mein badal deta hai.
-#isserowser use HTML code samajh ke chalata nahi, bas normal text ki tarah dikhata hai, aur XSS attack se bachav hota hai.
+from html import escape
+# escape converts special characters like <, >, & into safe forms (&lt;, &gt;, &amp;)
+# so the browser shows them as plain text instead of running them as HTML (protects from XSS).
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from pathlib import Path
 
 app = FastAPI()
-templates = Jinja2Templates(directory="templates")
 
-@app.get("/", response_class=HTMLResponse,include_in_schema=False)
-#include_in_schema=False kya hai?
-#Ye route decorator ka ek option hai, jo FastAPI ko bolta hai: 
-#"is route ko /docs page mein mat dikhao."
-def home():
-    return "<h1>HELLO WORLD</h1>"
+BASE_DIR = Path(__file__).resolve().parent
 
-@app.get("/about", response_class=HTMLResponse,include_in_schema=False)
-def about():
-    return "<h1>About Page</h1>"
+# Serve everything under /static from the local "static" folder (CSS, JS, images).
+# name="static" is the internal name used by url_for('static', path=...) in templates.
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
+# HTML templates are loaded from the "templates" folder.
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 posts: list[dict] = [
     {
@@ -44,12 +43,26 @@ posts: list[dict] = [
     },
 ]
 
-@app.get("/api/posts")
-def get_posts():
-    return {"posts": posts}
+
+# One function, two URLs: "/" and "/posts" both show the home page.
+# The function name must stay "home" because layout.html uses url_for("home").
+# include_in_schema=False hides the route from /docs (the route still works).
+@app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse, include_in_schema=False)
+@app.get("/posts", response_class=HTMLResponse, include_in_schema=False)
+def home(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "home.html",
+        {"posts": posts, "title": "Home"},
+    )
 
 
-@app.get("/posts/first", response_class=HTMLResponse,include_in_schema=False)
+@app.get("/about", response_class=HTMLResponse, include_in_schema=False)
+def about():
+    return "<h1>About Page</h1>"
+
+
+@app.get("/posts/first", response_class=HTMLResponse, include_in_schema=False)
 def get_first_post():
     post = posts[0]
     return f"""
@@ -60,3 +73,9 @@ def get_first_post():
         <small>{escape(post["date_posted"])}</small>
     </article>
     """
+
+
+# JSON API route (shown in /docs).
+@app.get("/api/posts")
+def get_posts_api():
+    return {"posts": posts}
